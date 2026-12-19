@@ -1,17 +1,12 @@
-name: "FAP: Build for multiple SDK sources"
-# This will build your app for dev and release channels on GitHub. 
-# It will also build your app every day to make sure it's up to date with the latest SDK changes.
-# See https://github.com/marketplace/actions/build-flipper-application-package-fap for more information
+name: "FAP: Build for Unleashed"
+# Baut Chief Cooker fuer die Unleashed-Firmware und kuerzt danach die
+# Abschnittsnamen (spart ~20 KB RAM, siehe README "Building").
+# Fertige .fap: Reiter "Actions" -> letzter Lauf -> unten bei "Artifacts".
 
 on:
   push:
-    ## put your main branch name under "branches"
-    #branches: 
-    #  - master 
   pull_request:
-  schedule: 
-    # do a build every day
-    - cron: "1 1 * * *"
+  workflow_dispatch:
 
 jobs:
   ufbt-build:
@@ -19,8 +14,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - name: Momentum firmware
-            sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+          - name: Unleashed firmware
+            sdk-index-url: https://up.unleashedflip.com/directory.json
             sdk-channel: release
     name: 'ufbt: Build for ${{ matrix.name }}'
     steps:
@@ -32,9 +27,10 @@ jobs:
         with:
           sdk-channel: ${{ matrix.sdk-channel }}
           sdk-index-url: ${{ matrix.sdk-index-url }}
+      - name: Shorten section names (saves RAM)
+        run: python3 scripts/clear-sections.py dist/chief_cooker.fap
       - name: Upload app artifacts
         uses: actions/upload-artifact@v4.6.1
         with:
-          # See ufbt action docs for other output variables
-          name: ${{ github.event.repository.name }}-${{ steps.build-app.outputs.suffix }}
-          path: ${{ steps.build-app.outputs.fap-artifacts }}
+          name: chief_cooker-unleashed
+          path: dist/chief_cooker.fap
